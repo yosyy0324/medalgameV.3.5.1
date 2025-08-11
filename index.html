@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>豪華スロットゲーム</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #222;
+    color: white;
+    margin: 0; padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+  }
+  #medals {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    font-size: 26px;
+    background: rgba(0,0,0,0.6);
+    padding: 8px 16px;
+    border-radius: 10px;
+    z-index: 20;
+    user-select: none;
+  }
+  #slot {
+    margin-top: 110px;
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+  }
+  .slot-number {
+    width: 100px;
+    height: 100px;
+    background: #000;
+    border: 4px solid gold;
+    border-radius: 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 50px;
+    font-weight: bold;
+    user-select: none;
+    box-shadow: 0 0 10px gold;
+  }
+  #result {
+    margin-top: 25px;
+    min-height: 50px;
+    font-size: 30px;
+    font-weight: 700;
+    user-select: none;
+  }
+  #bet-buttons {
+    margin-top: 40px;
+    width: 320px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    user-select: none;
+  }
+  .bet-btn {
+    font-size: 24px;
+    font-weight: 700;
+    padding: 18px 0;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(45deg, #444, #222);
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.7);
+    transition: background 0.3s ease, transform 0.1s ease;
+  }
+  .bet-btn:hover:not(:disabled) {
+    background: linear-gradient(45deg, #666, #444);
+    transform: scale(1.05);
+  }
+  .bet-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  /* 演出用クラス */
+  .flash {
+    animation: flash 1s infinite alternate;
+    color: #ffff88;
+    text-shadow: 0 0 8px #fffacd;
+  }
+  @keyframes flash {
+    0% { color: #ffff88; }
+    100% { color: #ffdd00; }
+  }
+  .gold-glow {
+    color: gold;
+    text-shadow: 0 0 15px gold, 0 0 25px orange;
+    animation: glow 1.5s infinite alternate;
+  }
+  @keyframes glow {
+    0% { text-shadow: 0 0 5px gold; }
+    100% { text-shadow: 0 0 25px gold, 0 0 40px orange; }
+  }
+  .epic {
+    font-size: 54px;
+    color: #ff2e2e;
+    text-shadow: 0 0 30px #ff2e2e, 0 0 40px gold, 0 0 60px #ffa500;
+    animation: epicFlash 0.7s infinite alternate;
+  }
+  @keyframes epicFlash {
+    0% { text-shadow: 0 0 15px #ff2e2e; }
+    100% { text-shadow: 0 0 40px #ff2e2e, 0 0 60px gold, 0 0 90px #ffa500; }
+  }
+  /* ショップ */
+  #shop-btn {
+    position: fixed;
+    bottom: 15px;
+    left: 15px;
+    padding: 14px 24px;
+    font-size: 22px;
+    font-weight: 700;
+    background: darkgreen;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.7);
+    user-select: none;
+    z-index: 20;
+    transition: background 0.3s ease;
+  }
+  #shop-btn:hover {
+    background: #0b6b0b;
+  }
+  #shop {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(10,10,10,0.95);
+    color: white;
+    z-index: 30;
+    padding: 40px 20px 20px 20px;
+    overflow-y: auto;
+  }
+  #shop h1 {
+    margin-bottom: 30px;
+    font-size: 42px;
+    font-weight: 900;
+    user-select: none;
+  }
+  .item {
+    max-width: 350px;
+    margin: 0 auto 30px auto;
+    padding: 22px;
+    background: #333;
+    border-radius: 16px;
+    box-shadow: 0 0 15px #111 inset;
+  }
+  .item h2 {
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 10px;
+    user-select: none;
+  }
+  .item p {
+    font-size: 18px;
+    margin-bottom: 12px;
+    user-select: none;
+  }
+  .buy-btn {
+    font-size: 20px;
+    font-weight: 700;
+    padding: 14px 28px;
+    border: none;
+    border-radius: 10px;
+    background: #004400;
+    color: white;
+    cursor: pointer;
+    transition: background 0.3s ease;
+  }
+  .buy-btn:hover {
+    background: #008000;
+  }
+  #close-shop-btn {
+    display: block;
+    margin: 40px auto 0 auto;
+    padding: 16px 36px;
+    font-size: 24px;
+    font-weight: 900;
+    background: #660000;
+    border-radius: 14px;
+    border: none;
+    color: white;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.3s ease;
+  }
+  #close-shop-btn:hover {
+    background: #aa0000;
+  }
+  /* ありがとうございます大文字演出 */
+  #thanks-message {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 72px;
+    font-weight: 900;
+    color: #32cd32;
+    text-shadow: 0 0 15px #32cd32, 0 0 25px #a0ffa0;
+    animation: thanksPulse 1s ease-in-out infinite alternate;
+    z-index: 100;
+    user-select: none;
+    display: none;
+  }
+  @keyframes thanksPulse {
+    0% { text-shadow: 0 0 10px #32cd32, 0 0 20px #a0ffa0; }
+    100% { text-shadow: 0 0 40px #32cd32, 0 0 70px #a0ffa0; }
+  }
+  /* スマホ向け微調整 */
+  @media (max-width: 480px) {
+    #bet-buttons {
+      width: 90vw;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .slot-number {
+      width: 70px;
+      height: 70px;
+      font-size: 36px;
+      border-width: 3px;
+    }
+    #result {
+      font-size: 24px;
+      min-height: 40px;
+      margin-top: 20px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="medals">メダル: 100</div>
+
+<div id="slot"></div>
+<div id="result"></div>
+
+<div id="bet-buttons"></div>
+
+<button id="shop-btn">ショップ</button>
+
+<div id="shop">
+  <h1>ショップ</h1>
+  <div class="item">
+    <h2>城 (10,000,000メダル)</h2>
+    <p>当たり時の獲得メダル +10%</p>
+    <button class="buy-btn" onclick="buyItem('castle', 10000000)">購入</button>
+  </div>
+  <div class="item">
+    <h2>鳥取県 (100,000,000メダル)</h2>
+    <p>背景が砂漠に変化</p>
+    <button class="buy-btn" onclick="buyItem('tottori', 100000000)">購入</button>
+  </div>
+  <div class="item">
+    <h2>東京都 (10,000,000,000メダル)</h2>
+    <p>小池百合子から感謝されます（10秒間）</p>
+    <button class="buy-btn" onclick="buyItem('tokyo', 10000000000)">購入</button>
+  </div>
+  <div class="item">
+    <h2>日本 (1,000,000,000,000メダル)</h2>
+    <p>スロットのリールが3つから4つに増加</p>
+    <button class="buy-btn" onclick="buyItem('japan', 1000000000000)">購入</button>
+  </div>
+  <button id="close-shop-btn" onclick="closeShop()">スロットに戻る</button>
+</div>
+
+<div id="thanks-message">ありがとうございます！</div>
+
+<script>
+  let medals = 100;
+  let reelCount = 3;
+  let hasCastle = false;
+  let hasTottori = false;
+  let hasTokyo = false;
+  let hasJapan = false;
+
+  const bets = [1,5,10,25,50,100,500,1000,5000,10000,100000,'ALL'];
+  const numbers = [0.1,0.2,0.5,1,2,5,10,50,500];
+  // 合計1になるように確率を調整（500はかなり低い）
+  const probabilities = {
+    0.1: 0.13,
+    0.2: 0.15,
+    0.5: 0.15,
+    1: 0.15,
+    2: 0.14,
+    5: 0.12,
+    10: 0.08,
+    50: 0.07,
+    500: 0.006
+  };
+
+  const slotDiv = document.getElementById("slot");
+  const resultDiv = document.getElementById("result");
+  const medalsDiv = document.getElementById("medals");
+  const betButtonsDiv = document.getElementById("bet-buttons");
+  const shopBtn = document.getElementById("shop-btn");
+  const shopDiv = document.getElementById("shop");
+  const thanksMsg = document.getElementById("thanks-message");
+
+  function updateMedals(){
+    medalsDiv.innerText = "メダル: " + medals.toLocaleString();
+    updateBetButtons();
+  }
+
+  function updateBetButtons(){
+    const btns = betButtonsDiv.querySelectorAll("button");
+    btns.forEach(btn=>{
+      const val = btn.getAttribute("data-bet");
+      if(val === "ALL"){
+        btn.disabled = (medals === 0);
+      } else {
+        btn.disabled = (medals < parseInt(val));
+      }
+    });
+  }
+
+  function buildBetButtons(){
+    betButtonsDiv.innerHTML = "";
+    bets.forEach(bet => {
+      const btn = document.createElement("button");
+      btn.className = "bet-btn";
+      btn.setAttribute("data-bet", bet);
+      btn.innerText = (bet === "ALL") ? "全額" : bet.toLocaleString();
+      btn.onclick = () => startSlot(bet === "ALL" ? medals : bet);
+      betButtonsDiv.appendChild(btn);
+    });
+    updateBetButtons();
+  }
+
+  function getRandomNumber(){
+    let r = Math.random();
+    let sum = 0;
+    for(let n of numbers){
+      sum += probabilities[n];
+      if(r <= sum) return n;
+    }
+    return 0.1; // 保険
+  }
+
+  let spinning = false;
+  function startSlot(bet){
+    if(spinning) return; // 回転中は無効
+    if(bet > medals) return alert("メダルが足りません！");
+    spinning = true;
+    medals -= bet;
+    updateMedals();
+
+    resultDiv.innerText = "";
+    slotDiv.innerHTML = "";
+    // 演出用一時表示
+    let results = [];
+    let count = 0;
+    const maxSpin = 20 + reelCount * 5;
+    const spinInterval = setInterval(() => {
+      slotDiv.innerHTML = "";
+      for(let i=0; i<reelCount; i++){
+        const n = numbers[Math.floor(Math.random() * numbers.length)];
+        const div = document.createElement("div");
+        div.className = "slot-number";
+        div.innerText = n;
+        slotDiv.appendChild(div);
+      }
+      count++;
+      if(count >= maxSpin){
+        clearInterval(spinInterval);
+        // 最終結果を決定
+        results = [];
+        for(let i=0; i<reelCount; i++){
+          results.push(getRandomNumber());
+        }
+        slotDiv.innerHTML = "";
+        results.forEach(num=>{
+          const div = document.createElement("div");
+          div.className = "slot-number";
+          div.innerText = num;
+          slotDiv.appendChild(div);
+        });
+
+        // 掛け算
+        let multiplier = results.reduce((a,b)=>a*b,1);
+        let win = bet * multiplier;
+        if(hasCastle) win = Math.floor(win * 1.1);
+        else win = Math.floor(win);
+
+        medals += win;
+        updateMedals();
+
+        // 演出
+        resultDiv.className = "";
+        if(multiplier >= 100){
+          resultDiv.className = "epic";
+          resultDiv.innerText = multiplier.toFixed(2) + "倍！超大当たり！！";
+        } else if(multiplier >= 10){
+          resultDiv.className = "gold-glow";
+          resultDiv.innerText = multiplier.toFixed(2) + "倍！特大当たり！";
+        } else if(multiplier >= 5){
+          resultDiv.className = "flash";
+          resultDiv.innerText = multiplier.toFixed(2) + "倍！大当たり！";
+        } else if(multiplier >= 2){
+          resultDiv.innerText = multiplier.toFixed(2) + "倍！当たり！";
+        } else {
+          resultDiv.innerText = multiplier.toFixed(2) + "倍！残念…";
+        }
+
+        // 東京都の感謝演出
+        if(hasTokyo){
+          thanksMsg.style.display = "block";
+          setTimeout(() => {
+            thanksMsg.style.display = "none";
+          }, 10000);
+        }
+        spinning = false;
+        updateBetButtons();
+      }
+    }, 80);
+  }
+
+  // ショップ機能
+  let purchasedItems = {
+    castle: false,
+    tottori: false,
+    tokyo: false,
+    japan: false
+  };
+
+  function buyItem(item, price){
+    if(purchasedItems[item]){
+      alert("すでに購入済みです");
+      return;
+    }
+    if(medals < price){
+      alert("メダルが足りません");
+      return;
+    }
+    if(confirm(price.toLocaleString() + "メダルで購入しますか？")){
+      medals -= price;
+      updateMedals();
+      purchasedItems[item] = true;
+      switch(item){
+        case 'castle':
+          hasCastle = true;
+          alert("城を購入しました！当たり時のメダルが+10%になります。");
+          break;
+        case 'tottori':
+          hasTottori = true;
+          document.body.style.backgroundColor = "#d7c088";
+          alert("鳥取県を購入しました！背景が砂漠に変わりました。");
+          break;
+        case 'tokyo':
+          hasTokyo = true;
+          alert("東京都を購入しました！小池百合子から感謝されます。");
+          break;
+        case 'japan':
+          hasJapan = true;
+          reelCount = 4;
+          alert("日本を購入しました！スロットのリールが4つになります。");
+          break;
+      }
+      closeShop();
+      updateBetButtons();
+    }
+  }
+
+  function openShop(){
+    shopBtn.style.display = "none";
+    betButtonsDiv.style.display = "none";
+    slotDiv.style.display = "none";
+    resultDiv.style.display = "none";
+    shopDiv.style.display = "block";
+  }
+  function closeShop(){
+    shopBtn.style.display = "block";
+    betButtonsDiv.style.display = "grid";
+    slotDiv.style.display = "flex";
+    resultDiv.style.display = "block";
+    shopDiv.style.display = "none";
+  }
+
+  shopBtn.addEventListener("click", openShop);
+
+  // 初期化
+  buildBetButtons();
+  updateMedals();
+
+</script>
+
+</body>
+</html>
